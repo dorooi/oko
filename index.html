@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ОКО — цвет и ночное зрение для игр</title>
+<meta name="description" content="Программа для Windows: режим ночного видения по одной клавише, насыщенность и цвет экрана, готовые режимы и профили для игр. Бесплатно, Pro — навсегда без подписки.">
+<link rel="icon" href="favicon.ico">
+<!-- Превью ссылки в Telegram / ВКонтакте / Discord. После публикации замените img/og.png на ПОЛНЫЙ адрес,
+     например https://ваш-ник.github.io/oko/img/og.png — иначе многие мессенджеры картинку не покажут. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="ОКО — цвет и ночное зрение для игр">
+<meta property="og:description" content="Режим ночного видения по одной клавише, насыщенность и цвет экрана, готовые режимы и профили для игр. Бесплатно для Windows.">
+<meta property="og:image" content="img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #000; --ink: #f4f1e8; --gray: #8c8a84; --dim: #4a4946; --line: #282826;
+    --heavy: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+    --body: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); overflow-x: hidden; }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .caps { text-transform: uppercase; letter-spacing: .18em; font-weight: 700; font-size: 12px; }
+  .muted { color: var(--gray); }
+  h1, h2, h3 { font-family: var(--heavy); font-weight: 900; text-transform: uppercase; margin: 0; line-height: 1.02; letter-spacing: -.01em; }
+  h2 { font-size: clamp(32px, 6vw, 64px); }
+  section { padding: 90px 0; border-top: 1px solid var(--line); }
+  .num { font: 700 12px var(--body); color: var(--gray); letter-spacing: .2em; margin-bottom: 14px; }
+
+  /* кнопки — как в программе: белая заливка поднимается снизу */
+  .btn { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border: 1.5px solid var(--ink);
+         color: var(--ink); text-decoration: none; font: 700 13px var(--body); letter-spacing: .16em; text-transform: uppercase;
+         overflow: hidden; isolation: isolate; cursor: pointer; background: var(--bg); transition: color .25s; }
+  .btn::before { content: ""; position: absolute; inset: 0; background: var(--ink); transform: translateY(101%); transition: transform .28s cubic-bezier(.2,.8,.2,1); z-index: -1; }
+  .btn:hover, .btn:focus-visible { color: var(--bg); }
+  .btn:hover::before, .btn:focus-visible::before { transform: translateY(0); }
+  .btn.solid { background: var(--ink); color: var(--bg); }
+  .btn.solid::before { background: var(--bg); }
+  .btn.solid:hover { color: var(--ink); }
+  .x { display: inline-block; width: 12px; height: 12px; position: relative; transform: rotate(45deg); transition: transform .3s; }
+  .x::before, .x::after { content: ""; position: absolute; background: currentColor; }
+  .x::before { left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; }
+  .x::after { top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; }
+  .btn:hover .x { transform: rotate(135deg); }
+
+  /* шапка */
+  header.nav { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,.86); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  header.nav .wrap { display: flex; align-items: center; gap: 22px; height: 62px; }
+  .logo { font: 900 24px var(--heavy); text-decoration: none; }
+  header.nav nav { display: flex; gap: 22px; margin-left: auto; }
+  header.nav nav a { text-decoration: none; color: var(--gray); font: 700 12px var(--body); letter-spacing: .16em; text-transform: uppercase; }
+  header.nav nav a:hover { color: var(--ink); }
+  header.nav .btn { padding: 9px 16px; font-size: 11px; }
+
+  /* первый экран */
+  .hero { position: relative; min-height: min(92vh, 860px); display: grid; place-items: center; text-align: center; overflow: hidden; }
+  #ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-inner { position: relative; z-index: 2; padding: 40px 20px; pointer-events: none; }
+  .hero-inner a, .hero-inner button { pointer-events: auto; }
+  .word { font: 900 clamp(110px, 24vw, 300px) / .82 var(--heavy); letter-spacing: -.02em; position: relative; display: inline-block; }
+  .word .tag { position: absolute; left: 100%; bottom: .06em; margin-left: .14em; writing-mode: vertical-rl; transform: rotate(180deg);
+               font: 700 clamp(9px, 1.3vw, 14px) var(--body); letter-spacing: .3em; white-space: nowrap; }
+  .side { position: absolute; left: 22px; bottom: 30px; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--gray); }
+  .est { position: absolute; right: 24px; bottom: 30px; color: var(--gray); }
+  .lead { font-size: clamp(17px, 2.2vw, 22px); max-width: 640px; margin: 26px auto 30px; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .meta { margin-top: 22px; }
+
+  /* бегущая строка */
+  .ticker { background: var(--ink); color: var(--bg); overflow: hidden; white-space: nowrap; border-top: 1px solid var(--ink); }
+  .ticker div { display: inline-block; padding: 7px 0; font: 900 14px var(--heavy); animation: run 38s linear infinite; }
+  @keyframes run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* возможности */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 46px; border: 1px solid var(--line); }
+  .card { padding: 30px 26px 34px; border: 1px solid var(--line); position: relative; transition: background .25s, color .25s; }
+  .card:hover { background: var(--ink); color: var(--bg); }
+  .card:hover p { color: #3b3a37; }
+  .card h3 { font-size: 21px; margin: 18px 0 10px; }
+  .card p { margin: 0; color: var(--gray); }
+
+  /* скриншоты */
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 46px; }
+  .shots figure { margin: 0; }
+  .shots img { border: 1px solid var(--dim); transition: transform .3s; }
+  .shots figure:hover img { transform: translate(-4px, -4px); box-shadow: 8px 8px 0 var(--dim); }
+  .shots figcaption { margin-top: 10px; }
+
+  /* до / после */
+  .compare { position: relative; margin-top: 40px; border: 1px solid var(--dim); user-select: none; touch-action: pan-y; cursor: ew-resize; }
+  .compare img { width: 100%; }
+  .compare .after { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
+  .compare .after img { filter: url(#nvg); }
+  .compare .bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: var(--ink); }
+  .compare .knob { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; background: var(--ink);
+                   display: grid; place-items: center; color: var(--bg); }
+  .compare .lbl { position: absolute; top: 14px; padding: 4px 10px; background: rgba(0,0,0,.7); }
+  .compare .lbl.l { left: 14px; } .compare .lbl.r { right: 14px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .presets .btn { padding: 10px 16px; font-size: 11px; }
+  .presets .btn.on { background: var(--ink); color: var(--bg); }
+
+  /* Pro */
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 46px; }
+  .plan { border: 1.5px solid var(--dim); padding: 34px 30px; }
+  .plan.pro { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  .plan .price { font: 900 46px var(--heavy); margin: 10px 0 4px; }
+  .plan ul { list-style: none; padding: 0; margin: 22px 0 28px; }
+  .plan li { padding: 9px 0 9px 28px; border-top: 1px solid var(--line); position: relative; }
+  .plan.pro li { border-color: #cfcbc0; }
+  .plan li::before { content: "×"; position: absolute; left: 4px; top: 6px; font: 900 18px var(--heavy); }
+  .plan.pro .btn { border-color: var(--bg); color: var(--bg); background: var(--ink); }
+  .plan.pro .btn::before { background: var(--bg); }
+  .plan.pro .btn:hover { color: var(--ink); }
+
+  /* FAQ */
+  details { border-top: 1px solid var(--line); padding: 20px 0; }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; list-style: none; font: 900 19px var(--heavy); text-transform: uppercase; display: flex; justify-content: space-between; gap: 20px; }
+  summary::-webkit-details-marker { display: none; }
+  summary .x { flex: 0 0 auto; margin-top: 6px; transform: rotate(0); }
+  details[open] summary .x { transform: rotate(45deg); }
+  details p { color: var(--gray); margin: 14px 0 0; max-width: 820px; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 60px; color: var(--gray); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
+  footer a { color: var(--gray); }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 880px) {
+    header.nav nav { display: none; }
+    header.nav .btn { margin-left: auto; }
+    .grid { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: 1fr 1fr; }
+    .plans { grid-template-columns: 1fr; }
+    .side, .est { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Тот же расчёт, что в программе: результат = A · x^(1/гамма) + B (для каждого канала). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="nvg" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="gamma" amplitude="1" exponent="0.3175" offset="-0.25"/>
+      <feFuncG type="gamma" amplitude="1" exponent="0.3175" offset="-0.25"/>
+      <feFuncB type="gamma" amplitude="1" exponent="0.3175" offset="-0.25"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">ОКО</a>
+    <nav>
+      <a href="#features">Возможности</a>
+      <a href="#compare">До / после</a>
+      <a href="#pro">Pro</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <a class="btn solid" data-link="download" href="#">Скачать</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <canvas id="ring" aria-hidden="true"></canvas>
+    <div class="side caps">цвет × пнв × 2026</div>
+    <div class="est caps">est. 2026</div>
+    <div class="hero-inner">
+      <div class="word">ОКО<span class="tag">® by dorooi</span></div>
+      <p class="lead">Цвет экрана и режим ночного видения для игр. Одна клавиша — и тёмные места видно, вторая — и всё как было.</p>
+      <div class="cta">
+        <a class="btn solid" data-link="download" href="#">Скачать бесплатно <span class="x"></span></a>
+        <a class="btn" href="#pro">Pro · <span data-price>199 ₽</span></a>
+      </div>
+      <p class="meta caps muted">Windows 10 / 11 · версия <span data-version>1.0.0</span> · без рекламы</p>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true"><div>
+    ПНВ ПО КЛАВИШЕ × НАСЫЩЕННОСТЬ × 10 РЕЖИМОВ × ПРОФИЛИ ДЛЯ ИГР × ПЛАВНОЕ ВКЛЮЧЕНИЕ × NIGHT VISION ×
+    ПНВ ПО КЛАВИШЕ × НАСЫЩЕННОСТЬ × 10 РЕЖИМОВ × ПРОФИЛИ ДЛЯ ИГР × ПЛАВНОЕ ВКЛЮЧЕНИЕ × NIGHT VISION ×&nbsp;
+  </div></div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="num">01 — ВОЗМОЖНОСТИ</div>
+      <h2 class="reveal">Всё про картинку.<br>Ничего про игру.</h2>
+      <div class="grid">
+        <div class="card reveal"><span class="x"></span><h3>ПНВ по клавише</h3><p>F9 — и тени светлеют. Работает прямо в игре. Гамма нарастает плавно, без рывка; есть «Рекомендованный» набор и ещё восемь.</p></div>
+        <div class="card reveal"><span class="x"></span><h3>Цвет и насыщенность</h3><p>Яркость, контраст, гамма, температура, баланс R/G/B и «цифровая интенсивность» на видеокартах NVIDIA.</p></div>
+        <div class="card reveal"><span class="x"></span><h3>Режимы и обмен</h3><p>10 готовых режимов с живым предпросмотром. Свой режим можно отправить другу коротким кодом OKOM-… — он вставит его в одно действие.</p></div>
+        <div class="card reveal"><span class="x"></span><h3>Профили для игр</h3><p>Игра на экране — включается её режим. Вышли на рабочий стол — всё возвращается. ПНВ не засветит рабочий стол.</p></div>
+        <div class="card reveal"><span class="x"></span><h3>Красиво</h3><p>Чёрно-белый интерфейс, анимации, синтезированные звуки. Фоновые эффекты засыпают, пока вы играете.</p></div>
+        <div class="card reveal"><span class="x"></span><h3>Не лезет в игру</h3><p>Меняется только вывод изображения — как в настройках монитора или панели видеокарты. Файлы и память игр не трогаются.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="shots">
+    <div class="wrap">
+      <div class="num">02 — КАК ВЫГЛЯДИТ</div>
+      <h2 class="reveal">Одна программа.<br>Пять вкладок.</h2>
+      <div class="shots">
+        <figure class="reveal"><img src="img/app-on.png" alt="Главное окно: цвет и ПНВ включены" loading="lazy" width="520" height="812"><figcaption class="caps muted">Цвет и ПНВ</figcaption></figure>
+        <figure class="reveal"><img src="img/app-modes.png" alt="Вкладка «Режимы» с карточками" loading="lazy" width="520" height="812"><figcaption class="caps muted">Режимы</figcaption></figure>
+        <figure class="reveal"><img src="img/app-nvg.png" alt="Вкладка «ПНВ» с наборами" loading="lazy" width="520" height="812"><figcaption class="caps muted">Наборы ПНВ</figcaption></figure>
+        <figure class="reveal"><img src="img/app-games.png" alt="Вкладка «Игры» с профилями" loading="lazy" width="520" height="812"><figcaption class="caps muted">Профили для игр</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <div class="num">03 — ДО / ПОСЛЕ</div>
+      <h2 class="reveal">Тянете — видно.</h2>
+      <div class="compare reveal" id="cmp" role="slider" aria-label="Сравнение до и после" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+        <!-- Замените img/night.png на свой тёмный скриншот из игры — «после» посчитается само. -->
+        <img src="img/night.png" alt="Тёмная ночная сцена без программы" width="1200" height="675">
+        <div class="after"><img src="img/night.png" alt="" width="1200" height="675"></div>
+        <div class="bar"></div>
+        <div class="knob"><span class="x"></span></div>
+        <span class="lbl l caps">до</span><span class="lbl r caps">после</span>
+      </div>
+      <div class="presets" id="presets">
+        <button class="btn on" data-g="3.15" data-b="-50" data-c="0">Рекомендованный</button>
+        <button class="btn" data-g="2.8" data-b="0" data-c="0">Как NVIDIA</button>
+        <button class="btn" data-g="3.8" data-b="6" data-c="0">Сильно</button>
+        <button class="btn" data-g="5" data-b="12" data-c="-6">Максимум</button>
+      </div>
+      <p class="muted" style="margin-top:18px;max-width:760px">Иллюстрация: «после» посчитано той же формулой, что использует программа.
+        На настоящих скриншотах и записях из игр эффект не виден — программа меняет изображение на выходе видеокарты, уже после того, как кадр попал в запись.</p>
+    </div>
+  </section>
+
+  <section id="pro">
+    <div class="wrap">
+      <div class="num">04 — PRO</div>
+      <h2 class="reveal">Бесплатно.<br>Или навсегда Pro.</h2>
+      <div class="plans">
+        <div class="plan reveal">
+          <div class="caps">Бесплатно</div>
+          <div class="price">0 ₽</div>
+          <div class="muted">Всё основное, без ограничений по времени</div>
+          <ul>
+            <li>ПНВ по клавише, 9 наборов</li>
+            <li>Цвет, насыщенность, температура</li>
+            <li>10 готовых режимов</li>
+            <li>Профиль для 1 игры</li>
+          </ul>
+          <a class="btn" data-link="download" href="#">Скачать <span class="x"></span></a>
+        </div>
+        <div class="plan pro reveal">
+          <div class="caps">Pro · ключ навсегда</div>
+          <div class="price" data-price>199 ₽</div>
+          <div>Один платёж, без подписки</div>
+          <ul>
+            <li>Всё из бесплатной версии</li>
+            <li>Профили для любого числа игр</li>
+            <li>Оттенки ПНВ: зелёный и белый фосфор</li>
+            <li>Все будущие функции Pro</li>
+          </ul>
+          <a class="btn" data-link="buy" href="#">Купить Pro <span class="x"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="num">05 — ВОПРОСЫ</div>
+      <h2 class="reveal" style="margin-bottom:40px">Честно о главном</h2>
+      <details><summary>Это чит? <span class="x"></span></summary>
+        <p>Программа меняет только то, как видеокарта выводит изображение на монитор — так же, как ползунки в панели NVIDIA или настройки самого монитора. В файлы и память игр она не лезет. Но у каждой игры и сервера свои правила: проверьте их сами — ответственность за соблюдение правил на игроке.</p></details>
+      <details><summary>Меня забанят? <span class="x"></span></summary>
+        <p>Программа ничего не внедряет в игру, поэтому античитам нечего в ней «ловить». Гарантировать за чужие правила мы не можем — если игра прямо запрещает менять гамму, не используйте ПНВ в ней.</p></details>
+      <details><summary>Почему эффект не виден на скриншоте? <span class="x"></span></summary>
+        <p>Изменения применяются на выходе видеокарты, уже после того, как кадр попадает в скриншот или запись. Чтобы показать эффект друзьям, снимите монитор на телефон.</p></details>
+      <details><summary>Какие видеокарты подходят? <span class="x"></span></summary>
+        <p>Гамма, яркость, контраст и цвет работают на любых видеокартах. Насыщенность («цифровая интенсивность») — только на NVIDIA.</p></details>
+      <details><summary>В игре не светлеет <span class="x"></span></summary>
+        <p>Поставьте в игре режим «Оконный без рамки» вместо полноэкранного. И выключите HDR в Windows — в HDR гамма не работает (программа сама предупредит).</p></details>
+      <details><summary>Windows пишет «защитила ваш компьютер» <span class="x"></span></summary>
+        <p>Так Windows реагирует на новые программы, у которых ещё мало скачиваний. Нажмите «Подробнее» → «Выполнить в любом случае». Со временем это предупреждение пропадёт.</p></details>
+      <details><summary>Как всё вернуть? <span class="x"></span></summary>
+        <p>При выходе из программы картинка возвращается к обычной. Если что-то пошло не так — кнопка «Сбросить экран» в настройках или перезагрузка компьютера.</p></details>
+      <details><summary>Как поделиться своим режимом? <span class="x"></span></summary>
+        <p>Во вкладке «Цвет» нажмите «Поделиться режимом» — программа даст код вида OKOM-XXXXX-… и готовый текст для поста. Другу достаточно скопировать код (можно вместе с комментарием) и открыть ОКО — программа сама предложит его вставить.</p></details>
+      <details><summary>Как работает ключ Pro? <span class="x"></span></summary>
+        <p>После оплаты вы получаете ключ. Вставьте его в окне «О программе» (значок в левом верхнем углу программы) — Pro включится сразу, интернет для этого не нужен. Ключ действует навсегда.</p></details>
+    </div>
+  </section>
+
+  <section id="support" style="text-align:center">
+    <div class="wrap">
+      <div class="num">06 — ПОДДЕРЖКА</div>
+      <h2 class="reveal">Нравится — поддержите</h2>
+      <p class="muted" style="max-width:560px;margin:20px auto 30px">Программу делает один человек. Любая поддержка — это новые режимы, функции и обновления.</p>
+      <a class="btn solid" data-link="support" href="#">Поддержать проект <span class="x"></span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 <span data-publisher>dorooi</span></span>
+    <a href="eula.html">Пользовательское соглашение</a>
+    <a href="privacy.html">Конфиденциальность</a>
+    <a data-link="contact" href="#">Связаться</a>
+  </div>
+</footer>
+
+<script>
+  // ═══ ЗАПОЛНИТЕ ═══ ссылки и цену (пустая ссылка — кнопка покажет «скоро»)
+  const SITE = {
+    download: "OKO-Setup.exe",   // файл установщика рядом с этой страницей (из dist\OKO-Setup.exe)
+    buy: "",                     // страница товара на Plati.market / Digiseller
+    support: "",                 // донаты (пусто — блока «Поддержать» на сайте нет)
+    contact: "",                 // mailto:… или https://t.me/…
+    price: "199 ₽",
+    version: "1.0.0",
+    publisher: "dorooi"
+  };
+
+  document.querySelectorAll("[data-link]").forEach(a => {
+    const url = SITE[a.dataset.link];
+    if (url) { a.href = url; if (/^https?:/.test(url)) { a.target = "_blank"; a.rel = "noopener"; } }
+    else a.addEventListener("click", e => { e.preventDefault(); a.dataset.old = a.dataset.old || a.innerHTML; a.textContent = "Скоро"; setTimeout(() => a.innerHTML = a.dataset.old, 1400); });
+  });
+  if (!SITE.support) { const s = document.getElementById("support"); if (s) s.remove(); }   // нет донатов — нет блока
+  document.querySelectorAll("[data-price]").forEach(e => e.textContent = SITE.price);
+  document.querySelectorAll("[data-version]").forEach(e => e.textContent = SITE.version);
+  document.querySelectorAll("[data-publisher]").forEach(e => e.textContent = SITE.publisher);
+
+  // Кольцо крестиков, как в шапке программы: объёмное, вращается, разбегается от курсора.
+  const cv = document.getElementById("ring"), ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, dpr = 1, angle = 0, spin = 0, mx = -1e4, my = -1e4, mIn = 0, last = performance.now();
+  let ringX = 0, ringY = 0, ringRX = 300, ringRY = 120;
+  const wordEl = document.querySelector(".word");
+  // кольцо обнимает надпись «ОКО», как в шапке программы
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+    const c = cv.getBoundingClientRect(), w = wordEl.getBoundingClientRect();
+    ringX = w.left - c.left + w.width / 2; ringY = w.top - c.top + w.height * .5;
+    ringRX = Math.min(W / 2 - 20, w.width * .78); ringRY = w.height * .56;
+  }
+  addEventListener("resize", size); size();
+  if (document.fonts) document.fonts.ready.then(size);
+  cv.parentElement.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; mIn = 1; });
+  cv.parentElement.addEventListener("pointerleave", () => mIn = 0);
+  cv.parentElement.addEventListener("click", () => spin += 6);
+  function cross(x, y, s, a, c) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = c;
+    const t = s * .3; ctx.fillRect(-s / 2, -t / 2, s, t); ctx.fillRect(-t / 2, -s / 2, t, s); ctx.restore();
+  }
+  let mfx = 0;
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    spin += (0 - spin) * (1 - Math.exp(-1.5 * dt));
+    angle += (reduce ? 0 : .16 + spin) * dt;
+    mfx += (mIn - mfx) * (1 - Math.exp(-6 * dt));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const cx = ringX, cy = ringY, rx = ringRX, ry = ringRY, n = 28;
+    const items = [], k0 = Math.max(.45, Math.min(1, rx / 420));   // на маленьких экранах крестики мельче
+    for (let i = 0; i < n; i++) {
+      const a = angle + i * Math.PI * 2 / n, sn = Math.sin(a), depth = (sn + 1) / 2;
+      let x = cx + Math.cos(a) * rx, y = cy + sn * ry, s = (12 + 14 * depth) * k0;
+      const dx = x - mx, dy = y - my, d = Math.hypot(dx, dy);
+      if (d < 130 && d > .1) { const k = (1 - d / 130) ** 2 * mfx; x += dx / d * 50 * k; y += dy / d * 50 * k; s *= 1 + .5 * k; }
+      items.push({ x, y, s, a, depth });
+    }
+    items.sort((p, q) => p.depth - q.depth);
+    for (const p of items) {
+      const v = Math.round(255 * (.18 + .62 * p.depth));
+      cross(p.x, p.y, p.s, Math.PI / 4 + p.a * .5, `rgb(${v},${Math.round(v * .985)},${Math.round(v * .95)})`);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // До / после
+  const cmp = document.getElementById("cmp"), after = cmp.querySelector(".after"), bar = cmp.querySelector(".bar"), knob = cmp.querySelector(".knob");
+  function setPos(p) { p = Math.max(0, Math.min(100, p)); after.style.clipPath = `inset(0 0 0 ${p}%)`; bar.style.left = knob.style.left = p + "%"; cmp.setAttribute("aria-valuenow", Math.round(p)); }
+  let drag = false;
+  const move = e => { const r = cmp.getBoundingClientRect(); setPos((e.clientX - r.left) / r.width * 100); };
+  cmp.addEventListener("pointerdown", e => { drag = true; cmp.setPointerCapture(e.pointerId); move(e); });
+  cmp.addEventListener("pointermove", e => { if (drag) move(e); });
+  cmp.addEventListener("pointerup", () => drag = false);
+  cmp.addEventListener("keydown", e => { const v = +cmp.getAttribute("aria-valuenow"); if (e.key === "ArrowLeft") setPos(v - 5); if (e.key === "ArrowRight") setPos(v + 5); });
+
+  // Наборы ПНВ: та же формула, что в программе. v = c·x^(1/g) + (0.5 − 0.5c + b), где b = яркость/200, c = 1 + контраст/100
+  document.querySelectorAll("#presets .btn").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#presets .btn").forEach(b => b.classList.toggle("on", b === btn));
+    const g = +btn.dataset.g, b = +btn.dataset.b / 200, c = 1 + +btn.dataset.c / 100;
+    document.querySelectorAll("#nvg feFuncR, #nvg feFuncG, #nvg feFuncB").forEach(f => {
+      f.setAttribute("amplitude", c); f.setAttribute("exponent", 1 / g); f.setAttribute("offset", .5 - .5 * c + b);
+    });
+  }));
+
+  // Появление блоков при прокрутке
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>

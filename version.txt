@@ -1,0 +1,3 @@
+version=1.0.0
+url=OKO-Setup.exe
+notes=Первый выпуск ОКО.

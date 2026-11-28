@@ -1,5 +1,8 @@
-# Welcome to GitHub Desktop!
+# ОКО — цвет экрана и ночное зрение для игр
 
-This is your README. READMEs are where you can communicate what your project is and how to use it.
+by dorooi
 
-Write your name on line 6, save it, and then head back to GitHub Desktop.
+Программа для Windows 10/11: режим ночного видения по одной клавише, насыщенность и цвет экрана,
+готовые режимы и профили для игр.
+
+Скачать: [OKO-Setup.exe](OKO-Setup.exe)
